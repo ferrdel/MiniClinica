@@ -5,9 +5,10 @@ lista_doctores = {}
 lista_turnos = {}
 
 class Paciente:
-    def __init__(self, dni_alta, nombre_alta, turnos = None):
+    def __init__(self, dni_alta, nombre_alta,edad_alta, turnos = None):
         self.dni = dni_alta
         self.nombre = nombre_alta
+        self.edad = edad_alta
         if turnos != None:
             self.turnos = turnos
         else:
@@ -17,6 +18,8 @@ class Paciente:
         return self.dni
     def getNombre(self):
         return self.nombre
+    def getEdad(self):
+        return self.edad
     def getTurnos(self):
         return self.turnos
 
@@ -31,7 +34,7 @@ class Doctor:
         self.nombre = nombre_alta
         self.especialidad = especialidad_alta
         if pacientesdr != None:
-            self.pacientesdr = turnos
+            self.pacientesdr = Turno
         else:
             self.pacientesdr = set()
     
@@ -65,14 +68,14 @@ class Turno:
 #
 ##############################################
 
-nuevo_paciente = Paciente("34513705", "Pepe")
-lista_pacientes["34513705"] = nuevo_paciente
-nuevo_paciente = Paciente("40123456", "Lucho")
-lista_pacientes["40123456"] = nuevo_paciente
-nuevo_paciente = Paciente("16123456", "Mario")
-lista_pacientes["16123456"] = nuevo_paciente
-nuevo_paciente = Paciente("20123456", "Raquel")
-lista_pacientes["20123456"] = nuevo_paciente
+#nuevo_paciente = Paciente("34513705", "Pepe")
+#lista_pacientes["34513705"] = nuevo_paciente
+#nuevo_paciente = Paciente("40123456", "Lucho")
+#lista_pacientes["40123456"] = nuevo_paciente
+#nuevo_paciente = Paciente("16123456", "Mario")
+#lista_pacientes["16123456"] = nuevo_paciente
+#nuevo_paciente = Paciente("20123456", "Raquel")
+#lista_pacientes["20123456"] = nuevo_paciente
 nuevodr = Doctor("D1", "Mónica", "Corazón")
 lista_doctores["D1"] = nuevodr
 nuevodr = Doctor("D2", "Ramiro", "Intestino")

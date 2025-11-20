@@ -1,16 +1,35 @@
-from clases import lista_pacientes, lista_doctores, lista_turnos, Paciente, Doctor, Turno
+from tkinter import messagebox
+from .clases import lista_pacientes
+from BackClinica.conectar import *
 
-def cargar_paciente():
-    print("\nCargar pacientes\n")
-    dni = input("Ingrese el DNI: ")
-    if dni in lista_pacientes.keys():
-        print("Ese paciente ya está cargado:")
-        print(f"{lista_pacientes[dni].getDNI()}. {lista_pacientes[dni].getNombre()}")
-    else:
-        nombre = input("Ingresar Nombre: ")
-        nuevo_paciente = Paciente(dni, nombre)
-        lista_pacientes[dni] = nuevo_paciente
-        print(" " * 27 + "*** Paciente registrado.")
+def cargar_paciente(DNI,Nombre,Edad):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= "INSERT INTO pacientes VALUES(%s,%s,%s);"
+        valores=(DNI,Nombre,Edad)
+        cursor.execute(sql,valores)
+        cone.commit() #manda la modificacion a produccion
+        print(cursor.rowcount,"Registro Ingresado")
+        messagebox.showinfo("Éxito", f"Paciente {Nombre} guardado correctamente")
+        cone.close()
+    except mysql.connector.Error as error:
+        print("Error al conectar a la base {}".format(error))
+
+
+def listado_pacientes():
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        cursor.execute("SELECT * FROM pacientes;")
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+          
 
 def getPacientes(dni=None):
     if dni == None:
@@ -31,194 +50,153 @@ def getPacientes(dni=None):
         turnos_pac = None
         return dni_pac, nombre_pac, turnos_pac
 
-def cargar_doctor():
-    print("\nCargar doctores\n")
-    drid = "D" + str(len(lista_doctores) + 1)
-    nombre = input("Ingresar nombre: ")
-    especialidad = input("Ingresar especialidad: ")
-    nuevo_dr = Doctor(drid, nombre, especialidad)
-    lista_doctores[drid] = nuevo_dr
-    print(" " * 27 + "*** Doctor registrado.")
-
-def getDr(drid=None):
-    if drid == None:
-        print("Doctores cargados: ")
-        print("ID dr.                  Nombre            Especialidad")
-        for d in lista_doctores.keys():
-            nombredr = lista_doctores[d].getNombre()
-            especialidad = lista_doctores[d].getEspecialidad()
-            print(f"{d}" + " " * (21 - len(nombredr)) + nombredr + " " * 12 + especialidad)
-    elif drid in lista_doctores.keys():
-        nombre_dr = lista_doctores[drid].getNombre()
-        pacientes_dr = lista_doctores[drid].getPacientesdr()
-        return drid, nombre_dr, pacientes_dr
-    else:
-        drid = False
-        nombre_dr = False
-        pacientes_dr = None
-        print("Ese doctor no se encuentra registrado en el sistema.")
-        return drid, nombre_dr, pacientes_dr
-
-def cargar_turnos():
-    print("Cargar turnos")
-    # print(ht)
-    getPacientes()
-    este_paciente = input("\nIngrese el DNI del paciente: ")
-    dni_pac, nombre_pac, turnos_pac = getPacientes(este_paciente) # devuelve dni_pac, nombre_pac y turnos_pac
-    
-    if dni_pac != False:
-        print("\nReservar turno para: ")
-        getDr()
-        este_dr = "D" + input("Ingrese el ID del doctor: D")
-        drid, nombre_dr, pacientes_dr = getDr(este_dr) # devuelve variables drid, nombre_dr y pacientes_dr
-        #print(drid)
-        #print(nombre_dr)
-        #print(pacientes_dr)
-
-        if nombre_pac in pacientes_dr:
-            print("\n               !!! No puede reservar dos turnos con el mismo doctor.")
-            
-        else:
-            # registro unico de turno
-            historia_turnos = 0
-            for k in lista_turnos.keys():
-                if k > historia_turnos:
-                    historia_turnos = k
-            historia_turnos += 1
-            #historia_turnos = 0 + len(lista_turnos)
-            #for k in lista_turnos.keys():
-            #    if k == historia_turnos:
-            #        historia_turnos += 1
-
-            nuevo_turno = Turno(historia_turnos, nombre_pac, nombre_dr)
-            lista_turnos[historia_turnos] = nuevo_turno
-            #print(lista_turnos)
-
-            #print(drid)
-            #print(lista_doctores)
-            #print(nombre_pac)
-
-            # registro de paciente en objeto doctores
-            lista_doctores[drid].setPaciente(nombre_pac)
-
-            # registro de dr en objeto pacientes
-            lista_pacientes[dni_pac].setTurno(nombre_dr)
-            
-            #print(f"pacientes del dr: {pacientes_dr}")
-            #print(f"turnos del paciente: {lista_pacientes[dni_pac].getTurnos()}")
-            
-            # confirmación
-            print("                 *** Turno reservado")
-
-
-def consultar_turnos(consulta=None):
-    if consulta == None:
-        print("Consultar turnos")
-        print("1. De un paciente")
-        print("2. De un doctor")
-        comando = input("")
-        if comando != "1" and comando != "2":
-            print("Por favor ingrese una opción válida")
-        elif comando == "1":
-            consultar_turnos("paciente")
-        elif comando == "2":
-            consultar_turnos("dr")
-    
-    # consulta turno pacientes
-    elif consulta == "paciente":
-        print("\nPacientes registrados: ")
-        for p in lista_pacientes.keys():
-            print(f"   * {lista_pacientes[p].getNombre()}, DNI: {p}")
-        turno_dni = input("Ingrese el DNI del paciente: ")
-        
-        # DNI correcto?
-        if turno_dni not in lista_pacientes.keys():
-            print("\n               !!!DNI incorrecto")
-        
-        else:
-            #print(lista_pacientes[turno_dni].getTurnos())
-            turnos = lista_pacientes[turno_dni].getTurnos()
-            paciente = lista_pacientes[turno_dni].getNombre()
-            # turnos reservados?
-            if len(turnos) == 0:
-                print("\nEste paciente no tiene turnos reservados.")
-            else:
-                # listar turnos reservados
-                print(f'\n{paciente} tiene turnos pendientes con: ')
-                for d in turnos:
-                    print(f"   * {d}")
-    
-    # consulta turno doctor
-    elif consulta == "dr":
-        print("\nDoctores registrados: ")
-        print("   Dr.                  ID")
-        for p in lista_doctores.keys():
-            nombre_dr = lista_doctores[p].getNombre()
-            print(f"   * {nombre_dr}" + " " * (19 - len(nombre_dr)) + p)
-        turno_dr = "D"+input("Ingrese el ID del doctor: D")
-
-        if turno_dr not in lista_doctores.keys():
-            print("\n               !!!ID incorrecto")
-        
-        else:
-            pacientes = lista_doctores[turno_dr].getPacientesdr()
-            nombredr = lista_doctores[turno_dr].getNombre()
-            if len(pacientes) == 0:
-                print("\nEste doctor no tiene turnos pendientes.")
-            else:
-                print(f"\n{nombredr} tiene turnos reservados para: \n")
-                for p in pacientes:
-                    print(f"   * {p}")
-    else:
-        print("Por favor ingrese una opción válida")
+def cargar_doctor(nombredr,especialidadr,matriculadr):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= "INSERT INTO doctores VALUES(NULL,%s,%s,%s);"
+        valores=(nombredr,especialidadr,matriculadr)
+        cursor.execute(sql,valores)
+        cone.commit() #manda la modificacion a produccion
+        print(cursor.rowcount,"Registro Ingresado")
+        messagebox.showinfo("Éxito", f"Doctor {nombredr} guardado correctamente")
+        cone.close()
+    except mysql.connector.Error as error:
+        print("Error al conectar a la base {}".format(error))
 
 
 def listar_doctores():
-    print("\nDoctores:" + " " * 15 + "Sus pacientes:\n")
-    for d in lista_doctores.keys():
-        nombredr = lista_doctores[d].getNombre()
-        pacientes = lista_doctores[d].getPacientesdr()
-        print(nombredr + "-" * (42-int(len(nombredr))))
-        if len(pacientes) == 0:
-            print(" " * 24 + "No tiene pacientes")
-        for p in pacientes:
-            print(" " * 24 + p)
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        cursor.execute("SELECT Matricula, Nombre, Especialidad FROM doctores;")
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
 
-    
-def cancelar_turno():
-    if len(lista_turnos) == 0:
-        print(" " * 27 + "No hay turnos reservados.")
+
+def obtener_doctores():
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        cursor.execute("SELECT ID_Doctor, Nombre FROM doctores;")
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+
+def obtener_pacientes():
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        cursor.execute("SELECT DNI,Nombre FROM pacientes;")
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+
+
+def cargar_turno(paciente_p,doc_p,fecha_p):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= "INSERT INTO turnos VALUES(NULL,%s,%s,%s);"
+        valores=(paciente_p,doc_p,fecha_p)
+        cursor.execute(sql,valores)
+        cone.commit() #manda la modificacion a produccion
+        print(cursor.rowcount,"Registro Ingresado")
+        messagebox.showinfo("Éxito", f"Turno registrado correctamente")
+        cone.close()
+    except mysql.connector.Error as error:
+        print("Error al conectar a la base {}".format(error))
+
+
+def listado_turnos():
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        cursor.execute("select t.id_turno,t.fecha_hora,p.nombre,d.nombre from turnos as t " \
+                        +"inner join pacientes as p on p.dni=t.paciente_dni " \
+                        +"inner join doctores as d on d.id_doctor = t.doctor_id;")
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+def Eliminar_turno(id_turno):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= "DELETE FROM Turnos WHERE ID_Turno = %s;"
+        valores=(id_turno,)
+        cursor.execute(sql,valores)
+        cone.commit() #manda la modificacion a produccion
+        print(cursor.rowcount,"Registro Ingresado")
+        messagebox.showinfo("Éxito", f"Turno {id_turno} fue Cancelado")
+        cone.close()
+    except mysql.connector.Error as error:
+        print("Error al conectar a la base {}".format(error))
+
+
+def lista_turnosPaciente(paciente_id):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= "select t.id_turno,t.fecha_hora,d.nombre from turnos as t " \
+            +"inner join doctores as d on d.id_doctor = t.doctor_id where t.Paciente_DNI = %s;"
+        valores=(paciente_id,)
+        cursor.execute(sql,valores)
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+def lista_DoctorPaciente(doct_id):
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor= cone.cursor()
+        sql= """ SELECT P.DNI, P.Nombre AS NombrePaciente, T.Fecha_Hora FROM TURNOS T INNER JOIN PACIENTES P ON T.Paciente_DNI = P.DNI WHERE T.Doctor_ID = %s"""
+        valores = (doct_id,)
+        cursor.execute(sql,valores)
+        resultado= cursor.fetchall()
+        cone.commit() #manda la modificacion a produccion
+        cone.close()
+        return resultado
+    except mysql.connector.Error as error:
+        print("Error al mostrar datos de la base {}".format(error))
+
+
+def obtener_ultimo_turno():
+    try:
+        cone= CConexion.ConexcionBaseDatos()
+        cursor = cone.cursor()
+        query = "SELECT MAX(ID_Turno) FROM TURNOS"
+        cursor.execute(query)
+        # fetchone() devuelve una tupla, tomamos el primer elemento [0]
+        ultimo_id = cursor.fetchone()[0]
         
-    else:
-        print("\nCancelar un turno:\n")
-        print("Nro. de Turno" + " " * 6 + "Paciente" + " " * 12 + "Doctor\n")
-        for t in lista_turnos.keys():
-            paciente = lista_turnos[t].getPaciente()
-            dr = lista_turnos[t].getDr()
-            print("      " + str(t) + " " * 12 + paciente + " " * (21-len(paciente)) + dr)
-        cancelar_turno = int(input("\nIngrese el número del turno que desea cancelar: "))
+        # Si la tabla está vacía, MAX() devuelve None, en ese caso devolvemos 0
+        if ultimo_id is None:
+            return 0
         
-        if cancelar_turno not in lista_turnos.keys():
-            print("Ese turno no se encuentra registrado")
+        # Devolvemos el último ID + 1 (para obtener el siguiente a registrar)
+        cursor.close()
+        return int(ultimo_id) + 1
         
-        else:
-            # identificar paciente y dr en objeto turnos
-            paciente = lista_turnos[cancelar_turno].getPaciente()
-            dr = lista_turnos[cancelar_turno].getDr()
-            
-            # identificar nombre dr en dicc doctores
-            for d in lista_doctores.keys():
-                if lista_doctores[d].getNombre() == dr:
-                    lista_doctores[d].discardPaciente(paciente)
-            
-            # Identificar nombre paciente
-            # en dicc pacientes
-            for p in lista_pacientes.keys():
-                if lista_pacientes[p].getNombre() == paciente:
-                    lista_pacientes[p].discardTurno(dr)
-            
-            # Borrar turno de dicc turnos
-            del(lista_turnos[cancelar_turno])
-            
-            # confirmación
-            print(" " * 27 + "*** Turno cancelado.")
+    except Exception as e:
+        print(f"Error al obtener último turno: {e}")
+        return 0
+        
