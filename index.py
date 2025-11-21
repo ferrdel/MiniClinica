@@ -2,6 +2,8 @@ import os
 import tkinter as tk
 from tkinter import Image, ttk
 from BackClinica.funciones import *
+from PIL import Image, ImageTk
+
 
 def Lista_Pacientes():
     
@@ -200,7 +202,7 @@ def Ver_Menu():
     #Menu Pacientes
     Paciente_menu.add_command(label="Cargar Paciente", command=agregar_paciente)
     Paciente_menu.add_command(label="Ver Pacientes",command=Lista_Pacientes)
-    Paciente_menu.add_command(label="Canccelar Turno")
+    Paciente_menu.add_command(label="Consultar Turno",command=turnos_paciente)
 
     #Menu Doctores
     Doctor_menu.add_command(label="Cargar Doctor",command=agregar_doctor)
@@ -218,7 +220,7 @@ ventana= tk.Tk()
 
 ventana.title("MiClinica")
 
-ventana.geometry("900x650+225+20")
+ventana.geometry("850x600+225+20")
 ventana.configure(bg="lightgreen")
 ventana.resizable(False,False)
 
@@ -226,5 +228,13 @@ tk.Label(ventana, text="¡Bienvenido a Mi Clinica!",font=("Helvetica", 18, "bold
 
 Ver_Menu()
 
+imagen = Image.open("icono.png") #Abrir imagen, esta en la misma carpeta que menu.py en mismo nivel del archivo
+imagen = imagen.resize((575, 225)) #Redimensionar imagen
+logo = ImageTk.PhotoImage(imagen) #Crear objeto PhotoImage para usar en Tkinter
+
+#Mostrar logo en Label
+
+label_logo = tk.Label(ventana, image=logo, bg="#92D48C")#Crear label para mostrar el logo con fondo igual al de la ventana
+label_logo.pack(side=tk.TOP, fill=tk.X, pady=(0, 30))# grid para organizar el logo en fila 0 columna 0, ocupa todo el ancho con sticky west east, y con un padding vertical de 10 pixeles
 
 ventana.mainloop()

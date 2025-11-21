@@ -156,6 +156,8 @@ def Mostrar_Lista():
     treeTurno.column("Nro Turno",width=100,anchor="center")
     treeTurno.column("Fecha Turno",width=100,anchor="center")
     treeTurno.column("Doctor",width=100,anchor="center")
+    
+    tk.Button(f_ListTurno, text="Volver", command=Click_Volver, bg="#EE2C2C").pack(pady=2)
 
     
 
@@ -168,6 +170,7 @@ def Lista_Turno():
     # Botón que llama a la función de eliminación
     tk.Button(f_ListTurno,text="Buscar Turno", command=lambda: Click_BuscarTurno(paciente_var),bg="salmon").pack(pady=3)
     Mostrar_Lista()
+    
     
 
 #inicio del formulario
@@ -184,7 +187,5 @@ SeleccDoc=tk.StringVar()
 opcValues=[f"{row[1]}" for row in obtener_pacientes()]
 
 Lista_Turno()
-
-tk.Button(f_ListTurno, text="Volver", command=Click_Volver, bg="#EE2C2C").pack(pady=2)
 
 f_ListTurno.mainloop()

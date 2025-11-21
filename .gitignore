@@ -1,0 +1,52 @@
+# -------------------------------------------------------------------------
+# Python (Archivos Generales)
+# -------------------------------------------------------------------------
+
+# Ignorar entorno virtual
+# La carpeta "venv" es específica de tu máquina y no debe subirse.
+venv/
+env/
+.venv/
+
+# Archivos de byte-code de Python (se generan automáticamente)
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+
+# Archivos de paquetes y distribución
+build/
+dist/
+*.egg-info/
+
+# -------------------------------------------------------------------------
+# Base de Datos y Logs (MySQL/SQLite)
+# -------------------------------------------------------------------------
+
+# Ignorar archivos de registro de errores o logs
+*.log
+# Ignorar bases de datos SQLite (si llegaras a usar una local)
+*.db
+*.sqlite
+*.sqlite3
+
+# -------------------------------------------------------------------------
+# IDEs / Editores (Visual Studio Code)
+# -------------------------------------------------------------------------
+
+# Configuración de VS Code (a veces es útil ignorarla)
+.vscode/
+
+# Ignorar archivos de historial de la terminal
+.bash_history
+.zsh_history
+
+# -------------------------------------------------------------------------
+# Sistema Operativo (Windows/macOS)
+# -------------------------------------------------------------------------
+
+# Archivos temporales de Windows
+Thumbs.db
+
+# Archivos de metadatos de macOS
+.DS_Store
